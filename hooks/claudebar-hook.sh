@@ -52,7 +52,10 @@ GIT
     case "$common" in /*/.git) common=${common%/.git}; project=${common##*/} ;; esac   # worktree: name the main repository
     case "$ref" in refs/heads/*) branch=${ref#refs/heads/} ;; esac                     # otherwise not on a branch
   fi
-  printf '%s\n%s\n%s\n%s\n%s\n%s\n' "$transcript" "$cwd" "$app" "$chain" "$project" "$branch" > "$meta/$sid"
+  # Line 7: the Claude app's own id for this session (local_...), so a tap can open its chat.
+  # Only set for sessions the Claude app runs.
+  host=$(printf '%s' "${CLAUDE_CODE_HOST_SESSION_ID:-}" | tr -cd 'A-Za-z0-9_-')
+  printf '%s\n%s\n%s\n%s\n%s\n%s\n%s\n' "$transcript" "$cwd" "$app" "$chain" "$project" "$branch" "$host" > "$meta/$sid"
 fi
 
 if [ "$state" = "end" ]; then
