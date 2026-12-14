@@ -121,7 +121,7 @@ That builds the app, adds its Claude Code hooks, and starts it now and whenever 
 
 ### Already have a status line?
 
-The installer keeps yours. If it's a shell script with a line like `input=$(cat)`, the installer offers to add one line after it so the Touch Bar still gets context and usage (with a backup; `--uninstall` removes it).
+If it's a shell script, run `./install.sh` in Terminal and type `y` when it asks to add a line to it. That way the context limit and usage still show on the Touch Bar. It keeps a backup, and `./install.sh --uninstall` takes the line out again.
 
 To add it yourself, put this near the top of your status line script:
 
@@ -130,7 +130,7 @@ input=$(cat)
 [ -x "$HOME/.claude/claudebar/claudebar-statusline.sh" ] && printf '%s' "$input" | "$HOME/.claude/claudebar/claudebar-statusline.sh"
 ```
 
-If it already has an `input=$(cat)` line, add only the second line, with your own variable name.
+If your script already has a line like `input=$(cat)`, add only the second line below it, using your own variable name.
 
 Thanks to [@TheIrrelevant](https://github.com/TheIrrelevant) for the tip!
 
