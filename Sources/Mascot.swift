@@ -20,6 +20,7 @@ struct Pose {
     var legLift: [CGFloat] = [0, 0, 0, 0]
     var rArmHidden = false
     var rArmReach: CGFloat = 0    // extra arm length out to the right (the arm stays rooted in the body)
+    var armTuck: CGFloat = 0      // extra arm length inward, under the body: no seam when a hand only touches it
     var legUpperDX: CGFloat = 0
     var legHipPivot = false       // walking: legs swing from the hip (and get clipped by the ground)   // two-part legs: feet stay planted, the upper part sways with the body
 }
@@ -249,6 +250,7 @@ private func waitingPose(_ t: Double) -> Pose {
     else if u < 0.96 { lift = lerp(0.15, 0, power2InOut(seg(u, 0.84, 0.96))) }    // settle
     p.lArm.dx = -11
     p.rArm.dx = 11
+    p.armTuck = 3                                    // hands reach a little under the body: no gap at its edge
     let handsLower: CGFloat = 9                      // whole shrug sits lower on the body
     p.lArm.dy += handsLower - CGFloat(8 * lift)
     p.rArm.dy += handsLower - CGFloat(8 * lift)
@@ -478,9 +480,11 @@ enum Renderer {
         c.saveGState()
         applyBody(c, p)
         c.setFillColor(C.clay)
-        var arms = [(p.lArm, G.lArm, G.lPivot)]
+        var l = G.lArm; l.size.width += p.armTuck
+        var arms = [(p.lArm, l, G.lPivot)]
         if !p.rArmHidden {
             var r = G.rArm; r.size.width += p.rArmReach
+            r.origin.x -= p.armTuck; r.size.width += p.armTuck
             arms.append((p.rArm, r, G.rPivot))
         }
         for (arm, rect, pivot) in arms {

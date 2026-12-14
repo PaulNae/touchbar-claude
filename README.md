@@ -8,28 +8,22 @@ A little Claude guy on your MacBook Touch Bar that shows what Claude Code is doi
 
 ## What it shows (╭ರ_•́)
 
-### Several sessions: one chip each
+### Several sessions: a button for each
 
-With two or more Claude Code sessions running, say one in each Terminal tab, the bar shows one chip per session, so you can see which one needs you next. To keep the one-line status instead, turn off **Show a chip per session** in the menu bar icon.
+With two or more Claude Code sessions, the bar shows a session button for each one, so you can see which needs you. To turn this off, untick **Show session buttons** in the menu bar icon.
 
-<img width="1004" alt="Touch Bar with five session chips: login bug asking for permission, dark mode finished, billing and API docs working, website idle" src="docs/images/chips-needs-you.png" />
+<img width="1004" alt="Touch Bar with five session buttons: login bug asking for permission, dark mode finished, billing and API docs working, website idle" src="docs/images/chips-needs-you.png" />
 
-**login bug** has been asking for permission for 3 minutes, **dark mode** finished 2 minutes ago, **billing** and **API docs** are working, and **website** is waiting for its first prompt.
+<img width="1004" alt="Touch Bar with four session buttons: dark mode finished, billing, API docs and login bug working" src="docs/images/chips-working.png" />
 
-<img width="1004" alt="Touch Bar with four session chips: dark mode finished, billing, API docs and login bug working" src="docs/images/chips-working.png" />
-
-Nothing is asking for permission: **dark mode** finished, and the other three are working.
-
-| Chip | Means |
+| Session button | Means |
 |---|---|
-| Pulsing orange, **!** | Asking for permission. Shows how long it has waited |
-| Green, **✓** | Finished: your turn. Shows how long ago |
+| Orange | Asking for permission, and for how long |
+| Green | Finished, your turn. Once you tap it, it turns grey and moves behind the working ones |
 | Spinner | Working |
-| Grey ring | Idle, waiting for your first prompt |
+| Grey ring | Idle |
 
-Chips are sorted by who needs you: asking first, then finished, then working, then idle. Within a group, the one that has waited longest comes first.
-
-Each chip shows the session's name, the one Claude Code shows in `claude agents` and as the tab title (a name you gave it, else its AI-written title). A session without a name yet shows its git branch, or its project on `main` or `master`. Projects that share a prefix show only what differs (`acme-web` and `acme-api` become `web` and `api`), and identical names are numbered (`api`, `api 2`). Sessions whose processes have exited are hidden.
+Session buttons are sorted by who needs you most. Each shows the session's name (the one in `claude agents` and the tab title), else its git branch or project. If they don't all fit, the row fades at the edge: drag it sideways to see the rest.
 
 ### One session
 
@@ -64,20 +58,12 @@ With one session, the bar shows what it's doing in words:
 
 ## Tap and hold (｡- .•)
 
-- **Tap a chip** to jump to that session's Terminal tab.
-- **Hold a chip** to see that session's details. Tap while they show to jump to it.
-- **Tap the mascot** to jump to the session it's reacting to (the only one, when there's just one).
-- **Hold the mascot** to see that session's details.
+- **Tap a session button** (or the mascot) to jump to that session: its Terminal tab, or its chat in the Claude app.
+- **Hold a session button** (or the mascot) to see its details. Hold again to close them.
 
-The details close by themselves after 15 seconds, or when you hold anywhere on the bar again.
-
-<img width="1004" alt="Touch Bar showing details for the held billing chip: model, context, 5-hour and weekly usage, project and branch" src="docs/images/chip-details.png" />
-
-Holding **billing**: its model, context, plan usage, and project and branch.
+<img width="1004" alt="Touch Bar showing the held billing session button, then its details: model, context, 5-hour and weekly usage, project and branch" src="docs/images/chip-details.png" />
 
 ### What the details show
-
-What you see depends on where you're using Claude Code:
 
 | Detail | Claude app | Terminal |
 |---|:---:|:---:|
@@ -99,11 +85,13 @@ What you see depends on where you're using Claude Code:
 
 <br>
 
-### Jumping to a Terminal tab
+### Jumping to a session
 
-A tap finds the session's tab: the tab running it or, for a background session, the `claude agents` tab showing it (by its title, the session's name). If no tab shows it, Terminal comes forward. Other apps (iTerm, VS Code, the Claude app) come forward without picking a tab.
+- **Terminal:** opens the session's tab (for background sessions, its `claude agents` tab).
+- **Claude app:** opens the session's chat.
+- **Other apps** (iTerm, VS Code): the app comes forward.
 
-The first time, macOS asks whether Touchbar Claude may control Terminal: click **Allow**. If you say no, a tap only brings Terminal forward. You can change it in System Settings → Privacy & Security → Automation; Terminal doesn't need restarting. To check it without tapping:
+The first tap asks whether Touchbar Claude may control Terminal: click **Allow**. You can change it later in System Settings → Privacy & Security → Automation. To check it:
 
 ```bash
 ~/touchbar-claude/install.sh --check
@@ -113,17 +101,9 @@ The first time, macOS asks whether Touchbar Claude may control Terminal: click *
 
 ### Why can't I see my usage limits? (≖_≖ )
 
-Claude Code only shares usage limits with Touchbar Claude in Terminal, and only for Claude subscriptions, not API keys.
+Claude Code only shares them in Terminal, and only with a Claude subscription (not API keys). They're hidden when they might be out of date, so if they're missing, send a message in that session and hold its session button again.
 
-Touchbar Claude hides them when they might be out of date, so you'll see them:
-
-- after Claude's first reply in a Terminal session
-- for up to 5 minutes after Claude's latest reply
-- for the session whose details you're looking at
-
-If they're missing, send a message in that session and hold its chip (or the mascot) again.
-
-If you use your own status line, see [Already have a status line?](#already-have-a-status-line)
+Using your own status line? See [Already have a status line?](#already-have-a-status-line)
 
 <br>
 
@@ -137,22 +117,20 @@ Paste this into Terminal:
 git clone https://github.com/nokzon/touchbar-claude.git ~/touchbar-claude && ~/touchbar-claude/install.sh --login
 ```
 
-That downloads it to `~/touchbar-claude`, builds the app, adds its Claude Code hooks, starts it, and starts it again whenever you log in. To start it yourself instead, leave off `--login`.
-
-Claude sessions that are already open show up after their next prompt. The first time you tap a session chip, macOS asks whether Touchbar Claude may control Terminal: click **Allow**.
+That builds the app, adds its Claude Code hooks, and starts it now and whenever you log in (leave off `--login` to start it yourself). Sessions already open show up after their next prompt.
 
 ### Already have a status line?
 
-The installer leaves your status line in place, so the context limit and usage won't show on the Touch Bar.
+The installer keeps yours. If it's a shell script with a line like `input=$(cat)`, the installer offers to add one line after it so the Touch Bar still gets context and usage (with a backup; `--uninstall` removes it).
 
-To get both, add this near the top of your status line script:
+To add it yourself, put this near the top of your status line script:
 
 ```bash
 input=$(cat)
 [ -x "$HOME/.claude/claudebar/claudebar-statusline.sh" ] && printf '%s' "$input" | "$HOME/.claude/claudebar/claudebar-statusline.sh"
 ```
 
-If your script already has a line like `input=$(cat)`, add only the second line below it, using your own variable name. This works for shell scripts (bash, zsh or sh).
+If it already has an `input=$(cat)` line, add only the second line, with your own variable name.
 
 Thanks to [@TheIrrelevant](https://github.com/TheIrrelevant) for the tip!
 
@@ -167,7 +145,6 @@ You only need to install once. After that:
 - **Stop it:** menu bar icon → Quit Touchbar Claude
 - **Check it may switch Terminal tabs:** `~/touchbar-claude/install.sh --check`
 - **After changing the code:** `~/touchbar-claude/install.sh` rebuilds and restarts it
-- **Show made-up sessions** (for screenshots): quit it, then `open ~/touchbar-claude/build/Touchbar\ Claude.app --args --demo chips` (or `working`, `details`). Quit and open it again for your real sessions
 
 <br>
 
@@ -183,7 +160,7 @@ Touchbar Claude doesn't update itself. To get the latest version:
 ~/touchbar-claude/install.sh --update
 ```
 
-That downloads the latest version, rebuilds the app, refreshes its Claude Code hooks and restarts it. If it starts at login, it keeps doing so.
+That gets the latest version, rebuilds and restarts it.
 
 To hear about new versions, click **Watch → Custom → Releases** at the top of the GitHub page.
 
@@ -195,7 +172,13 @@ To hear about new versions, click **Watch → Custom → Releases** at the top o
 ~/touchbar-claude/install.sh --uninstall && rm -rf ~/touchbar-claude
 ```
 
-That removes its Claude Code hooks (your own hooks and status line stay), its files in `~/.claude/claudebar`, starting at login and its permission to control Terminal, then deletes the app. Your Claude Code settings from before the last install are kept in `~/.claude/settings.json.claudebar-backup`.
+That removes its hooks, files and start-at-login, then deletes the app. Your own hooks and status line stay, and your settings from before the last install are in `~/.claude/settings.json.claudebar-backup`.
+
+<br>
+
+## Credits
+
+The mascot's animations were helped along by [Reverse-Engineering Claude.ai's Mascot Animations with SVG and GSAP](https://tympanus.net/codrops/2026/05/05/reverse-engineering-claude-ais-mascot-animations-with-svg-and-gsap/) on Codrops.
 
 <br>
 

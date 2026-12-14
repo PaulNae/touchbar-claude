@@ -1,7 +1,8 @@
 import Foundation
 
 /// `TouchbarClaude --demo <scene>` shows made-up sessions instead of your real ones, for README
-/// screenshots: `chips` (one needs you), `working` (busy) or `details` (holding a chip).
+/// screenshots: `chips` (one needs you), `working` (busy), `details` (holding a chip) or `many`
+/// (more sessions than fit on the bar) or `finished` (two finished, to try tapping).
 /// Nothing is read from or written to ~/.claude while it runs.
 enum Demo {
     static let scene: String? = {
@@ -19,6 +20,8 @@ enum Demo {
 
     private static let titles = [
         "a": "login bug", "b": "dark mode", "c": "billing", "d": "API docs", "e": "website",
+        "f": "onboarding", "g": "search", "h": "flaky tests", "i": "pricing page", "j": "emails",
+        "k": "analytics", "l": "release notes",
     ]
 
     static func sessions() -> [StatusModel.Session]? {
@@ -27,6 +30,17 @@ enum Demo {
         case "working":
             return [session("c", "working", minutesAgo: 6, tool: "Edit"), session("d", "working", minutesAgo: 2, tool: "Bash"),
                     session("a", "working", minutesAgo: 1, tool: "Read"), session("b", "done", minutesAgo: 4)]
+        case "finished":
+            return [session("a", "waiting", minutesAgo: 3), session("b", "done", minutesAgo: 2),
+                    session("h", "done", minutesAgo: 5), session("c", "working", minutesAgo: 6, tool: "Edit"),
+                    session("e", "idle", minutesAgo: 9)]
+        case "many":
+            return [session("a", "waiting", minutesAgo: 3), session("g", "waiting", minutesAgo: 1),
+                    session("b", "done", minutesAgo: 2), session("h", "done", minutesAgo: 7),
+                    session("c", "working", minutesAgo: 6, tool: "Edit"), session("d", "working", minutesAgo: 1, tool: "Bash"),
+                    session("f", "working", minutesAgo: 4, tool: "Read"), session("i", "working", minutesAgo: 2, tool: "Write"),
+                    session("j", "working", minutesAgo: 8, tool: "Grep"), session("e", "idle", minutesAgo: 9),
+                    session("k", "idle", minutesAgo: 15), session("l", "idle", minutesAgo: 30)]
         default:
             return [session("a", "waiting", minutesAgo: 3), session("b", "done", minutesAgo: 2),
                     session("c", "working", minutesAgo: 6, tool: "Edit"), session("d", "working", minutesAgo: 1, tool: "Bash"),
