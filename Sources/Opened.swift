@@ -11,7 +11,6 @@ enum OpenedChats {
     // Files are read on this queue, so a slow disk can't hold up the animation.
     private static let queue = DispatchQueue(label: "opened-chats", qos: .utility)
     private static var busy = false, lastCheck = -10.0                       // main thread only
-    private static var files: [String: URL] = [:]                            // `queue` only
     private static var read: [String: (changed: Date, opened: Double?)] = [:]   // `queue` only
 
     /// Looks up when each of `sessions` (finished ones not yet looked at) was last opened, at most
@@ -42,10 +41,7 @@ enum OpenedChats {
 
     /// When the chat was last opened, in seconds since 1970. The file is only read again once it has changed.
     static func lastOpened(_ id: String, in base: URL = base) -> Double? {
-        let fm = FileManager.default
-        func changed(_ u: URL) -> Date? { (try? fm.attributesOfItem(atPath: u.path))?[.modificationDate] as? Date }
-        if files[id].flatMap(changed) == nil { files[id] = find(id, in: base) }
-        guard let url = files[id], let date = changed(url) else { return nil }
+        guard let (url, date) = find(id, in: base) else { return nil }
         if let r = read[id], r.changed == date { return r.opened }
         // Unreadable (say, half written): try again next time.
         guard let d = try? Data(contentsOf: url),
@@ -55,10 +51,16 @@ enum OpenedChats {
         return opened
     }
 
-    /// The session's file, two folders down: <account>/<org>/local_....json.
-    private static func find(_ id: String, in base: URL) -> URL? {
+    /// The session's file, two folders down: <account>/<org>/local_....json. The same session can be
+    /// in more than one of those folders, so this is the most recently changed copy. Looked up every
+    /// time, as a newer copy may turn up later; there are only a few folders to look in.
+    private static func find(_ id: String, in base: URL) -> (url: URL, changed: Date)? {
         let fm = FileManager.default
         func list(_ u: URL) -> [URL] { (try? fm.contentsOfDirectory(at: u, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? [] }
-        return list(base).flatMap(list).map { $0.appendingPathComponent("\(id).json") }.first { fm.fileExists(atPath: $0.path) }
+        let copies: [(url: URL, changed: Date)] = list(base).flatMap(list).compactMap {
+            let u = $0.appendingPathComponent("\(id).json")
+            return ((try? fm.attributesOfItem(atPath: u.path))?[.modificationDate] as? Date).map { (u, $0) }
+        }
+        return copies.max { $0.changed < $1.changed }
     }
 }
